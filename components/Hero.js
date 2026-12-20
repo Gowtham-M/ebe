@@ -30,11 +30,11 @@ const ARMS = [
 
 const ALL_GLYPHS = [...SPINES.map((s) => s.d), ...ARMS];
 
-/* The diagonal chamfer cut where each middle arm meets its spine (one per letter). */
+/* The diagonal "/" slice through each spine, just above the middle arm (one per letter). */
 const CUTS = [
-  { cx: 238, cy: 495 }, // E
-  { cx: 458, cy: 495 }, // B
-  { cx: 678, cy: 495 }, // E
+  { cx: 220, cy: 480 }, // E
+  { cx: 440, cy: 480 }, // B
+  { cx: 660, cy: 480 }, // E
 ];
 
 function roundedRect(x, y, w, h, r) {
@@ -68,8 +68,7 @@ export default function Hero() {
     }
     gsap.killTweensOf(".ripple");
     gsap.killTweensOf("#rings");
-    gsap.killTweensOf("#glyph");
-    gsap.killTweensOf("#glyphShadow");
+    gsap.killTweensOf("#glyphWrap");
     gsap.killTweensOf(".cut");
     gsap.killTweensOf(stageInnerRef.current);
 
@@ -77,7 +76,7 @@ export default function Hero() {
     tl.set(".ripple", { svgOrigin: "500 500", scale: 1, opacity: 0.55 })
       .to(".ripple", { scale: 2.7, opacity: 0, duration: 1.15, stagger: 0.14, ease: "power2.out" }, 0)
       .to("#rings", { svgOrigin: "500 500", scale: 2.15, opacity: 0, duration: 1.0, ease: "power2.in" }, 0.08)
-      .to("#glyph, #glyphShadow, #cuts", { svgOrigin: "500 500", scale: 1.12, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.05)
+      .to("#glyphWrap", { svgOrigin: "500 500", scale: 1.12, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.05)
       .to(veilRef.current, { autoAlpha: 1, duration: 0.6 }, 0.72);
   };
 
@@ -127,7 +126,7 @@ export default function Hero() {
       gsap.set("#glyphShadow", { opacity: 0 });
       gsap.set(".ripple", { opacity: 0 });
       gsap.utils.toArray(".cut").forEach((el, i) =>
-        gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, rotation: 45, scale: 0, opacity: 0 })
+        gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, scale: 0, opacity: 0 })
       );
 
       if (reduce) {
@@ -136,7 +135,7 @@ export default function Hero() {
         gsap.set(spines, { x: 0 });
         gsap.set("#glyphShadow", { opacity: 1 });
         gsap.utils.toArray(".cut").forEach((el, i) =>
-          gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, rotation: 45, scale: 1, opacity: 1 })
+          gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, scale: 1, opacity: 1 })
         );
         svgRef.current?.pauseAnimations();
         return;
@@ -272,6 +271,15 @@ export default function Hero() {
                   </feTurbulence>
                   <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
                 </filter>
+                {/* diagonal cut carved out of the letters (and their shadow) */}
+                <mask id="cutMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+                  <rect x="0" y="0" width="1000" height="1000" fill="#fff" />
+                  {CUTS.map((c, i) => (
+                    <g key={i} transform={`rotate(-45 ${c.cx} ${c.cy})`}>
+                      <rect className="cut" x={c.cx - 15} y={c.cy - 3} width="30" height="6" fill="#000" />
+                    </g>
+                  ))}
+                </mask>
               </defs>
 
               <g id="rings" filter="url(#water)">
@@ -286,32 +294,28 @@ export default function Hero() {
                 <path className="ripple" d={FRAME_MID} />
               </g>
 
-              {/* 3D relief shadow */}
-              <g id="glyphShadow" transform="translate(7 10)" stroke="#04070a" strokeWidth="21" strokeLinecap="round" strokeLinejoin="round" fill="none" filter="url(#softshadow)">
-                {ALL_GLYPHS.map((d, i) => (
-                  <path key={i} d={d} />
-                ))}
-              </g>
-
-              {/* glyphs — spines fly in & split, arms unfurl like ribbons */}
-              <g id="glyph" stroke="url(#metal)" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none">
-                <g id="spines">
-                  {SPINES.map((s, i) => (
-                    <path key={i} d={s.d} />
-                  ))}
-                </g>
-                <g id="arms">
-                  {ARMS.map((d, i) => (
+              {/* letters + their relief shadow, with the chamfer cuts masked out of both */}
+              <g id="glyphWrap" mask="url(#cutMask)">
+                {/* 3D relief shadow */}
+                <g id="glyphShadow" transform="translate(7 10)" stroke="#04070a" strokeWidth="21" strokeLinecap="round" strokeLinejoin="round" fill="none" filter="url(#softshadow)">
+                  {ALL_GLYPHS.map((d, i) => (
                     <path key={i} d={d} />
                   ))}
                 </g>
-              </g>
 
-              {/* chamfer cuts — knock out a diagonal slice over glyph + shadow */}
-              <g id="cuts" fill="#14191c" stroke="none">
-                {CUTS.map((c, i) => (
-                  <rect key={i} className="cut" x={c.cx - 27} y={c.cy - 8} width="54" height="16" />
-                ))}
+                {/* glyphs — spines fly in & split, arms unfurl like ribbons */}
+                <g id="glyph" stroke="url(#metal)" strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" fill="none">
+                  <g id="spines">
+                    {SPINES.map((s, i) => (
+                      <path key={i} d={s.d} />
+                    ))}
+                  </g>
+                  <g id="arms">
+                    {ARMS.map((d, i) => (
+                      <path key={i} d={d} />
+                    ))}
+                  </g>
+                </g>
               </g>
             </svg>
           </div>

@@ -350,7 +350,7 @@ section {
   position: relative;
   z-index: 2;
   /* Page 1 is only the logo, so let it fill the space. */
-  width: min(90vw, 82svh, 720px);
+  width: min(94vw, 92svh, 1040px);
   aspect-ratio: 1;
   margin-inline: auto;
 }
