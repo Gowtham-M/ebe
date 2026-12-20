@@ -962,9 +962,10 @@ body:has(.track) {
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  /* no CSS scroll-behavior: it breaks programmatic wheel→horizontal scrolling.
-     Smoothness for nav/keyboard is handled per-call in JS instead. */
+  /* No scroll-snap and no CSS scroll-behavior: both fight the programmatic
+     wheel→horizontal scrolling and make the track stick. Smoothness for
+     nav/keyboard is handled per-call in JS instead. */
+  scroll-snap-type: none;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
