@@ -30,6 +30,13 @@ const ARMS = [
 
 const ALL_GLYPHS = [...SPINES.map((s) => s.d), ...ARMS];
 
+/* The diagonal chamfer cut where each middle arm meets its spine (one per letter). */
+const CUTS = [
+  { cx: 238, cy: 495 }, // E
+  { cx: 458, cy: 495 }, // B
+  { cx: 678, cy: 495 }, // E
+];
+
 function roundedRect(x, y, w, h, r) {
   return (
     `M${x + r},${y} H${x + w - r} A${r},${r} 0 0 1 ${x + w},${y + r} ` +
@@ -63,13 +70,14 @@ export default function Hero() {
     gsap.killTweensOf("#rings");
     gsap.killTweensOf("#glyph");
     gsap.killTweensOf("#glyphShadow");
+    gsap.killTweensOf(".cut");
     gsap.killTweensOf(stageInnerRef.current);
 
     const tl = gsap.timeline({ onComplete: () => router.push("/home") });
     tl.set(".ripple", { svgOrigin: "500 500", scale: 1, opacity: 0.55 })
       .to(".ripple", { scale: 2.7, opacity: 0, duration: 1.15, stagger: 0.14, ease: "power2.out" }, 0)
       .to("#rings", { svgOrigin: "500 500", scale: 2.15, opacity: 0, duration: 1.0, ease: "power2.in" }, 0.08)
-      .to("#glyph, #glyphShadow", { svgOrigin: "500 500", scale: 1.12, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.05)
+      .to("#glyph, #glyphShadow, #cuts", { svgOrigin: "500 500", scale: 1.12, opacity: 0, duration: 0.6, ease: "power2.in" }, 0.05)
       .to(veilRef.current, { autoAlpha: 1, duration: 0.6 }, 0.72);
   };
 
@@ -118,12 +126,18 @@ export default function Hero() {
       });
       gsap.set("#glyphShadow", { opacity: 0 });
       gsap.set(".ripple", { opacity: 0 });
+      gsap.utils.toArray(".cut").forEach((el, i) =>
+        gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, rotation: 45, scale: 0, opacity: 0 })
+      );
 
       if (reduce) {
         gsap.set([...rings, ...arms], { strokeDashoffset: 0 });
         gsap.set("#spines", { autoAlpha: 1, scale: 1 });
         gsap.set(spines, { x: 0 });
         gsap.set("#glyphShadow", { opacity: 1 });
+        gsap.utils.toArray(".cut").forEach((el, i) =>
+          gsap.set(el, { svgOrigin: `${CUTS[i].cx} ${CUTS[i].cy}`, rotation: 45, scale: 1, opacity: 1 })
+        );
         svgRef.current?.pauseAnimations();
         return;
       }
@@ -150,6 +164,8 @@ export default function Hero() {
       // 4 — the letters unfurl from each line like ribbons
       tl.to(arms, { strokeDashoffset: 0, duration: 1.0, stagger: 0.09, ease: "power2.out" }, 2.75)
         .to("#glyphShadow", { opacity: 1, duration: 0.9 }, 3.5)
+        // 5 — once E B E are drawn, the chamfer cuts slice in
+        .to(".cut", { scale: 1, opacity: 1, duration: 0.45, stagger: 0.1, ease: "power2.out" }, 3.85)
         .add(startRipples, 3.6);
 
       loops.push(
@@ -289,6 +305,13 @@ export default function Hero() {
                     <path key={i} d={d} />
                   ))}
                 </g>
+              </g>
+
+              {/* chamfer cuts — knock out a diagonal slice over glyph + shadow */}
+              <g id="cuts" fill="#14191c" stroke="none">
+                {CUTS.map((c, i) => (
+                  <rect key={i} className="cut" x={c.cx - 27} y={c.cy - 8} width="54" height="16" />
+                ))}
               </g>
             </svg>
           </div>
