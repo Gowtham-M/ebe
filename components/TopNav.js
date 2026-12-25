@@ -1,93 +1,59 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 
-/* Standard top navigation bar for the video home + inner pages.
-   On the horizontal home it scroll-spies the current panel; on static
-   pages (privacy) it falls back to the `active` prop. */
 const LINKS = [
-  { href: "/home#home", label: "Home" },
-  { href: "/home#intro", label: "Studio" },
-  { href: "/home#services", label: "Services" },
-  { href: "/home#work", label: "Work" },
-  { href: "/home#contact", label: "Contact" },
-  { href: "/privacy", label: "Privacy" },
+  { href: "/home", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/insights", label: "Insights" },
+  { href: "/careers", label: "Careers" },
+  { href: "/contact", label: "Contact" },
 ];
-
-const hashOf = (href) => (href.includes("#") ? "#" + href.split("#")[1] : null);
 
 export default function TopNav({ active }) {
   const [open, setOpen] = useState(false);
-  const [activeHash, setActiveHash] = useState(null);
-
-  useEffect(() => {
-    const track = document.querySelector(".track");
-    if (!track) return; // not the horizontal page → use the `active` prop
-
-    const targets = LINKS.map((l) => hashOf(l.href))
-      .filter(Boolean)
-      .map((h) => ({ h, el: document.querySelector(h) }))
-      .filter((t) => t.el);
-
-    const onScroll = () => {
-      const threshold = window.innerWidth * 0.34;
-      let current = targets[0]?.h || "#home";
-      for (const t of targets) {
-        if (t.el.getBoundingClientRect().left - threshold <= 1) current = t.h;
-      }
-      setActiveHash(current);
-    };
-
-    onScroll();
-    track.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      track.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  const isActive = (l) => {
-    const h = hashOf(l.href);
-    if (activeHash) return h === activeHash;
-    return l.label === active;
-  };
 
   return (
-    <nav className="topnav">
-      <div className="container topnav__inner">
-        <a className="brand" href="/home#home" aria-label="EBE — Elegant Built Environment">
+    <nav className={active === "Home" ? "topnav topnav--on-video" : "topnav"}>
+      <div className="topnav__inner">
+        <a className="brand" href="/" aria-label="EBE — logo landing page">
           {/* the exact uploaded logo asset, scaled down */}
           <img
             className="brand__logo"
             src="/ebe-logo-160.png"
             alt="EBE — Elegant Built Environment"
-            width="46"
-            height="46"
+            width="160"
+            height="160"
           />
-          <small className="brand__sub">Elegant Built Environment</small>
+          <span className="brand__wordmark">
+            <span>Elegant</span>
+            <span>Built</span>
+            <span>Environment</span>
+          </span>
         </a>
 
-        <div className={`topnav__links ${open ? "open" : ""}`}>
+        <div className={`topnav__links ${open ? "open" : ""}`} id="site-navigation">
           {LINKS.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
-              className={isActive(l) ? "is-active" : ""}
+              className={l.label === active ? "is-active" : ""}
+              aria-current={l.label === active ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
               {l.label}
-            </a>
+            </Link>
           ))}
-          <a className="btn btn--solid topnav__cta" href="/home#contact" onClick={() => setOpen(false)}>
-            Enquire
-          </a>
         </div>
 
         <button
           className="nav__toggle"
           aria-label="Toggle menu"
           aria-expanded={open}
+          aria-controls="site-navigation"
           onClick={() => setOpen((v) => !v)}
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">

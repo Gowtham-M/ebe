@@ -1,0 +1,121 @@
+.tiles {
+  --tile-gap: clamp(0.85rem, 2vw, 1.35rem);
+  --tile-padding: clamp(1.25rem, 3.5vw, 2.5rem);
+}
+
+.tiles,
+.columns,
+.stack {
+  display: grid;
+  gap: var(--tile-gap);
+}
+
+.columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.stack {
+  grid-template-rows: auto auto 1fr;
+}
+
+.tile {
+  padding: var(--tile-padding);
+  border: 1px solid var(--hair);
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: 0 0.45rem 1.75rem rgba(73, 62, 42, 0.05);
+}
+
+.tiles .tile h2 {
+  margin-bottom: 0.85rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+  font-weight: 400;
+}
+
+.intro {
+  background: linear-gradient(115deg, #e7eeea, #f6f1e6 85%);
+}
+
+.tiles .intro p {
+  max-width: 68ch;
+  color: var(--text);
+  font-size: clamp(1.06rem, 1.8vw, 1.3rem);
+}
+
+.tile li::marker {
+  color: var(--steel);
+}
+
+.clients {
+  background: #f8f4eb;
+}
+
+.tile.clients ul {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.tile.clients li {
+  margin: 0;
+  padding-block: 0.7rem;
+}
+
+.tile.clients li + li {
+  border-top: 1px solid var(--hair);
+}
+
+.approach {
+  background: #2d4144;
+  color: #fffdf7;
+}
+
+.approach dl {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.principle {
+  grid-column: span 2;
+  padding: clamp(0.95rem, 2.4vw, 1.35rem);
+  border: 1px solid rgba(255, 253, 247, 0.18);
+  border-radius: 0.9rem;
+  background: rgba(255, 253, 247, 0.06);
+}
+
+.principle:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.tiles .principle dd {
+  margin: 0;
+  color: #e0e7e2;
+}
+
+@media (max-width: 800px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .approach dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .principle,
+  .principle:nth-last-child(-n + 2) {
+    grid-column: auto;
+  }
+
+  .principle:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .approach dl {
+    grid-template-columns: 1fr;
+  }
+}

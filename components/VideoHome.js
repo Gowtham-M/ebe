@@ -1,74 +1,65 @@
-"use client";
+﻿"use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-/* Full-screen cinematic home — the FIRST panel of the /home horizontal track.
-   Drop your real footage at  public/videos/home-bg.mp4  (+ optional
-   home-bg.webm and a home-poster.jpg). Until then, an animated
-   architectural "blueprint" background stands in so the page looks complete. */
 export default function VideoHome() {
-  const [ready, setReady] = useState(false);
   const videoRef = useRef(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const [showFallback, setShowFallback] = useState(false);
 
   useEffect(() => {
-    // fade in from black on mount (seamless hand-off from the logo transition)
-    const t = requestAnimationFrame(() => setReady(true));
-    // best-effort autoplay (muted autoplay is allowed by browsers)
-    videoRef.current?.play?.().catch(() => {});
-    return () => cancelAnimationFrame(t);
-  }, []);
+    if (videoReady || showFallback) return;
+    const video = videoRef.current;
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      setVideoReady(true);
+      return;
+    }
+    // Keep the page accessible if playback is blocked or the video stalls.
+    const fallback = window.setTimeout(() => setShowFallback(true), 3500);
+    return () => window.clearTimeout(fallback);
+  }, [videoReady, showFallback]);
 
   return (
-    <div className={`vhome ${ready ? "ready" : ""}`} id="home">
-      {/* Animated fallback (architectural grid) — always present, behind video */}
-      <div className="vhome__fallback" aria-hidden="true">
-        <div className="vhome__grid" />
-        <div className="vhome__drift" />
-      </div>
+    <>
+      <div
+        className={`vhome__veil${videoReady || showFallback ? " vhome__veil--revealed" : ""}`}
+        aria-hidden="true"
+      />
+      <div className="vhome" id="home">
+        <video
+          ref={videoRef}
+          className={`vhome__video${videoReady ? " vhome__video--ready" : ""}`}
+          src="/videos/home-bg.mp4"
+          width={1280}
+          height={720}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={() => setVideoReady(true)}
+          onPlaying={() => setVideoReady(true)}
+          onError={() => setShowFallback(true)}
+        />
 
-      {/* Background video — shows on top of the fallback once the file exists */}
-      <video
-        ref={videoRef}
-        className="vhome__video"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        poster="/videos/home-poster.jpg"
-      >
-        <source src="/videos/home-bg.webm" type="video/webm" />
-        <source src="/videos/home-bg.mp4" type="video/mp4" />
-      </video>
-
-      <div className="vhome__scrim" aria-hidden="true" />
-
-      <main className="vhome__content">
-        <span className="eyebrow">Elegant Built Environment</span>
-        <h1 className="vhome__title">
-          Design that makes the <em>build</em> unforgettable.
-        </h1>
-        <p className="vhome__sub">
-          Brand strategy, identity and cinematic 3D visualization for real
-          estate builders — the creative brain behind the places people choose
-          to live and work.
-        </p>
-        <div className="vhome__actions">
-          <a className="btn btn--solid" href="#services">
-            Explore the studio <span className="arr">→</span>
-          </a>
-          <a className="btn" href="#contact">
-            Start a project
-          </a>
+        <div className="vhome__content">
+          <h1 className="vhome__title">
+            Elegant Built Environment
+          </h1>
+          <p className="vhome__sub">
+            Built environment is shaped by interconnected decisions across land, planning, design, development, finance, construction, and long-term operations. Every choice throughout an asset&apos;s lifecycle influences its performance, value, and impact. By evaluating the broader context, interdependencies, and long-term consequences of critical decisions rather than isolated considerations and short-term interests, we transform a disciplined process into an enduring and elegant outcome.
+          </p>
+          <div className="vhome__actions">
+            <Link className="btn btn--solid" href="/about">
+              About <span className="arr">→</span>
+            </Link>
+            <Link className="btn" href="/contact">
+              Start a project
+            </Link>
+          </div>
         </div>
-      </main>
-
-      <a className="vhome__back" href="/">
-        ← Back to intro
-      </a>
-
-      {/* black veil that lifts on load */}
-      <div className="vhome__veil" aria-hidden="true" />
-    </div>
+      </div>
+    </>
   );
 }

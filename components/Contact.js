@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { services } from "@/app/content";
 import Reveal from "./Reveal";
 
 /* Static hosting has no backend, so the form opens the visitor's mail client
@@ -14,7 +15,7 @@ export default function Contact() {
     name: "",
     email: "",
     company: "",
-    service: "Brand strategy & identity",
+    service: "Design",
     message: "",
   });
 
@@ -39,30 +40,27 @@ export default function Contact() {
   };
 
   return (
-    <section className="contact section" id="contact">
+    <section className="contact section" id="contact" aria-labelledby="contact-title">
       <div className="container">
         <div className="contact__grid">
           <Reveal>
-            <span className="eyebrow">Let&apos;s build</span>
-            <p className="contact__big">
-              Ready to make your next development <em>unmistakable?</em>
-            </p>
+            <h1 className="contact__big" id="contact-title">Contact</h1>
 
             <div className="contact__detail">
               <div className="row">
-                <div className="k">Phone</div>
+                <div className="k">EBE Reception</div>
                 <div className="v">
                   <a href="tel:+917780626077">+91 7780 6260 77</a>
                 </div>
               </div>
               <div className="row">
-                <div className="k">Office</div>
+                <div className="k">General Enquiries</div>
                 <div className="v">
                   <a href="mailto:office@ebe.co.in">office@ebe.co.in</a>
                 </div>
               </div>
               <div className="row">
-                <div className="k">Proposals</div>
+                <div className="k">Project proposals</div>
                 <div className="v">
                   <a href="mailto:proposals@ebe.co.in">proposals@ebe.co.in</a>
                 </div>
@@ -76,6 +74,7 @@ export default function Contact() {
                 </div>
               </div>
             </div>
+            <h2 className="contact__location">Location</h2>
           </Reveal>
 
           <Reveal delay={120}>
@@ -124,11 +123,7 @@ export default function Contact() {
                 <div className="field">
                   <label htmlFor="service">What do you need?</label>
                   <select id="service" value={form.service} onChange={update("service")}>
-                    <option>Brand strategy &amp; identity</option>
-                    <option>3D visualization &amp; CGI</option>
-                    <option>Graphic design &amp; collateral</option>
-                    <option>Design consulting</option>
-                    <option>End-to-end — the full brain</option>
+                    {Object.keys(services).map((service) => <option key={service}>{service}</option>)}
                   </select>
                 </div>
 
@@ -147,7 +142,8 @@ export default function Contact() {
                   Send enquiry <span className="arr">→</span>
                 </button>
                 <p className="form__note">
-                  We reply within two business days.
+                  We reply within two business days.{" "}
+                  <a href="/privacy/">Privacy policy</a>
                 </p>
               </form>
             )}

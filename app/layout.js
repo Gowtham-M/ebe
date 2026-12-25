@@ -1,39 +1,41 @@
-import { Space_Grotesk, Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const grotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-grotesk",
+const ebe = localFont({
+  src: "./fonts/EBE-Display-Regular.ttf",
+  weight: "400",
+  variable: "--font-ebe",
   display: "swap",
+  adjustFontFallback: false,
 });
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
+const verlag = localFont({
+  src: "./fonts/Verlag-Bold.ttf",
+  weight: "700",
+  variable: "--font-verlag",
   display: "swap",
+  preload: false,
+  adjustFontFallback: false,
 });
+
+const description =
+  "Elegant Built Environment is an independent professional practice offering design, development and project advisory.";
 
 export const metadata = {
   metadataBase: new URL("https://ebe.example"),
   title: "EBE — Elegant Built Environment",
-  description:
-    "EBE (Elegant Built Environment) is the strategic design partner behind real estate builders — brand strategy, identity, 3D visualization and graphic design that make the build unforgettable.",
+  description,
   keywords: [
     "EBE",
     "Elegant Built Environment",
-    "real estate branding",
-    "architecture branding",
-    "3D visualization",
-    "property marketing",
-    "design consulting",
+    "architecture",
+    "real estate development",
+    "development feasibility",
+    "project advisory",
   ],
   openGraph: {
     title: "EBE — Elegant Built Environment",
-    description:
-      "The strategic design brain behind real estate builders: brand strategy, identity, and 3D visualization.",
+    description,
     type: "website",
   },
   icons: {
@@ -44,14 +46,14 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0c0e0f",
+  themeColor: "#faf7ed",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${grotesk.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${ebe.variable} ${verlag.variable}`}>
       <body>{children}</body>
     </html>
   );
